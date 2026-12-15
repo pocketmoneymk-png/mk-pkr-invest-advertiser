@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MK PKR Invest — Advertiser Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#090909;--panel:#151515;--panel2:#1d1d1d;--gold:#d6ad52;--gold2:#f2d58a;--muted:#aaa;--line:#34302a;--green:#70c995;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#382b12 0,transparent 32%),var(--bg);color:#f6f2e9;font:15px system-ui,Arial,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:15px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:850;letter-spacing:.5px}.brand span{color:var(--gold)}.sub{color:var(--muted);font-size:12px;letter-spacing:1.5px}
+.card{background:linear-gradient(145deg,#191919,#111);border:1px solid var(--line);border-radius:16px;padding:17px;margin:15px 0;box-shadow:0 12px 35px #0005}
+.notice{border:1px solid #725c2d;background:#2a2111;color:#f1d99e;padding:12px;border-radius:12px;font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.stat{background:var(--panel2);padding:15px;border-radius:12px;border:1px solid var(--line)}.stat b{display:block;font-size:25px;color:var(--gold2)}
+.tabs{display:flex;overflow:auto;gap:8px;padding:8px 0}.tabs button{white-space:nowrap}
+button{border:1px solid #80652f;background:linear-gradient(135deg,#d7b45d,#a77d2c);color:#17120a;font-weight:750;border-radius:10px;padding:11px 15px;cursor:pointer}
+button.secondary{background:#222;color:#f4dfae;border-color:#4a402d}button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;background:#0e0e0e;color:#fff;border:1px solid #474039;border-radius:9px;padding:12px;margin:6px 0 13px;font:inherit}
+label{font-size:13px;color:#e9d8b3}h1,h2,h3{margin:4px 0 12px}h2{font-size:20px;color:var(--gold2)}h3{font-size:16px}
+.muted{color:var(--muted);font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}
+.hidden{display:none!important}.pill{display:inline-block;border:1px solid #5d4b28;border-radius:30px;padding:4px 9px;color:#f0d28b;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid #35302a;vertical-align:top}th{color:var(--gold2)}
+.msg{padding:10px;border-radius:9px;margin:10px 0;font-size:13px}.ok{background:#10291b;color:#9be0b3}.err{background:#301515;color:#ffb0b0}
+footer{color:#777;text-align:center;padding:20px;font-size:12px}
+@media(max-width:560px){.wrap{padding:12px}.card{padding:14px}table{min-width:650px}.tablebox{overflow:auto}}
+</style></head>
+<body><div class="wrap">
+<header class="top"><div><div class="brand">MK <span>PKR INVEST</span></div><div class="sub">BLACK + GOLD • ADVERTISER PORTAL</div></div><div id="accountArea" class="muted">Not signed in</div></header>
+<div class="notice" style="margin-top:14px"><b>DEMO / TEST MODE ONLY.</b> Campaigns are submitted as pending demo records. No advertiser payment is collected, no campaign is published automatically, and no real user reward or payout is made. Do not submit fake reviews, artificial views/clicks, or misleading engagement campaigns.</div>
+<section id="authBox" class="card">
+<h2>Advertiser sign in</h2><p class="muted">Use your advertiser email. If you are new, create an account first. Email confirmation may be required by Supabase.</p>
+<label>Email</label><input id="email" type="email" autocomplete="email" placeholder="you@business.com">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+<div class="row"><button id="signInBtn">Sign in</button><button class="secondary" id="signUpBtn">Create account</button></div><div id="authMsg"></div>
+</section>
+<main id="app" class="hidden">
+<div class="row" style="align-items:center;justify-content:space-between"><div><h1>Advertiser Dashboard</h1><div class="muted" id="who"></div></div><button class="secondary" id="signOutBtn">Sign out</button></div>
+<div class="grid">
+<div class="stat"><span class="muted">Advertiser status</span><b id="statusStat" style="font-size:19px">—</b><span class="muted">Owner approval required</span></div>
+<div class="stat"><span class="muted">Campaigns submitted</span><b id="campaignCount">0</b><span class="muted">Your account only</span></div>
+<div class="stat"><span class="muted">Approved campaigns</span><b id="approvedCount">0</b><span class="muted">Demo status only</span></div>
+</div>
+<nav class="tabs"><button class="secondary" data-tab="overview">Overview</button><button class="secondary" data-tab="business">Business profile</button><button class="secondary" data-tab="campaigns">My campaigns</button><button data-tab="new">Submit campaign</button></nav>
+<section id="tab-overview" class="card"><h2>Welcome</h2><p class="muted">Register your business, wait for owner review, then submit ethical research or feedback campaigns. Every submission starts as <span class="pill">Pending</span>.</p><div id="overviewInfo"></div></section>
+<section id="tab-business" class="card hidden"><h2>Business profile</h2><p class="muted">Business registration is reviewed manually. Do not enter bank details, CNIC, passwords, or sensitive personal information here.</p><label>Business / organization name</label><input id="businessName" maxlength="120" placeholder="Your business name"><button id="saveBusiness">Submit business for review</button><div id="businessMsg"></div></section>
+<section id="tab-campaigns" class="card hidden"><h2>My campaigns</h2><div class="muted">Only campaigns submitted from this signed-in account are shown.</div><div class="tablebox"><table><thead><tr><th>Title</th><th>Type</th><th>Responses</th><th>Budget</th><th>Status</th><th>Submitted</th></tr></thead><tbody id="campaignRows"><tr><td colspan="6">No campaigns loaded.</td></tr></tbody></table></div></section>
+<section id="tab-new" class="card hidden"><h2>Submit a campaign</h2><p class="muted">You can submit after your business profile is approved. Submission is not publication or a payment request.</p>
+<label>Campaign title</label><input id="campTitle" maxlength="120" placeholder="e.g. Product usability feedback">
+<label>Campaign type</label><select id="campType"><option>Survey</option><option>Product feedback</option><option>Website/app usability testing</option><option>Sponsored research task</option><option>Data collection / categorization</option></select>
+<label>Description and task instructions</label><textarea id="campDesc" rows="4" maxlength="2000" placeholder="Explain the task clearly, eligibility, and what a valid completion means."></textarea>
+<div class="row"><div><label>Requested completions</label><input id="campQty" type="number" min="1" max="10000" value="50"></div><div><label>Reward per valid completion (PKR)</label><input id="campReward" type="number" min="1" step="0.01" value="20"></div></div>
+<label>Total proposed budget (PKR)</label><input id="campBudget" type="number" min="1" step="0.01" placeholder="Auto-calculated minimum">
+<label>Website / survey URL (optional)</label><input id="campUrl" type="url" placeholder="https://example.com">
+<div class="notice">Minimum budget must cover requested completions × reward per completion. This is a proposal only. Payment and campaign activation are disabled in this demo.</div>
+<button id="submitCampaign">Submit for owner review</button><div id="campaignMsg"></div></section>
+</main><footer>MK PKR Invest • Advertiser portal • Demo only</footer></div>
+<script>
+const SUPABASE_URL="https://nmopjxzgqihkbgqwrwwi.supabase.co";
+const SUPABASE_KEY="sb_publishable_bncEqcyKuxzcLfij-2aVsw_W1_umekm";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null, advertiser=null, campaigns=[];
+const $=id=>document.getElementById(id);
+function msg(id,text,ok=false){$(id).innerHTML='<div class="msg '+(ok?'ok':'err')+'">'+escapeHtml(text)+'</div>'}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tab(name){document.querySelectorAll('[id^="tab-"]').forEach(x=>x.classList.add('hidden'));$('tab-'+name).classList.remove('hidden');document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('secondary',b.dataset.tab!==name))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+async function authAction(mode){$('authMsg').innerHTML='';const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<6){msg('authMsg','Valid email aur kam az kam 6-character password enter karein.');return}
+const res=mode==='signup'?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+if(res.error){msg('authMsg',res.error.message);return}
+if(mode==='signup'&&!res.data.session){msg('authMsg','Account request created. Email confirmation complete karein, phir sign in karein.',true);return}
+msg('authMsg','Signed in.',true);await loadApp()}
+$('signInBtn').onclick=()=>authAction('signin');$('signUpBtn').onclick=()=>authAction('signup');
+$('signOutBtn').onclick=async()=>{await sb.auth.signOut();currentUser=null;advertiser=null;campaigns=[];showAuth()};
+function showAuth(){$('authBox').classList.remove('hidden');$('app').classList.add('hidden');$('accountArea').textContent='Not signed in'}
+async function loadApp(){const {data:{user},error}=await sb.auth.getUser();if(error||!user){showAuth();return}currentUser=user;$('authBox').classList.add('hidden');$('app').classList.remove('hidden');$('accountArea').textContent=user.email||'Signed in';$('who').textContent=user.email||user.id;
+await loadBusiness();await loadCampaigns()}
+async function loadBusiness(){const {data,error}=await sb.from('mkpi_advertisers').select('*').eq('user_id',currentUser.id).maybeSingle();if(error){msg('businessMsg','Profile load error: '+error.message);return}advertiser=data;$('businessName').value=data?.business_name||'';$('statusStat').textContent=data?.status||'Not registered';$('overviewInfo').innerHTML=data?'<p>Business: <b>'+escapeHtml(data.business_name)+'</b></p><p>Status: <span class="pill">'+escapeHtml(data.status)+'</span></p>':'<p>No business profile submitted yet. Open Business profile to apply.</p>';if(data?.status!=='approved')$('submitCampaign').disabled=true;else $('submitCampaign').disabled=false}
+$('saveBusiness').onclick=async()=>{const name=$('businessName').value.trim();if(name.length<2){msg('businessMsg','Business name kam az kam 2 characters ka hona chahiye.');return}
+if(advertiser){msg('businessMsg','Profile pehle submit ho chuka hai. Changes ke liye owner review/contact process required hai.');return}
+const {data,error}=await sb.from('mkpi_advertisers').insert({user_id:currentUser.id,business_name:name,status:'pending',demo_only:true}).select().single();if(error){msg('businessMsg',error.message);return}advertiser=data;msg('businessMsg','Business profile owner review ke liye submit ho gaya. Demo record only.',true);await loadBusiness()}
+async function loadCampaigns(){const {data,error}=await sb.from('mkpi_campaigns').select('*').eq('advertiser_id',currentUser.id).order('created_at',{ascending:false});if(error){msg('campaignMsg','Campaign load error: '+error.message);return}campaigns=data||[];$('campaignCount').textContent=campaigns.length;$('approvedCount').textContent=campaigns.filter(c=>c.status==='approved').length;$('campaignRows').innerHTML=campaigns.length?campaigns.map(c=>'<tr><td>'+escapeHtml(c.title)+'</td><td>'+escapeHtml(c.campaign_type)+'</td><td>'+c.requested_completions+'</td><td>Rs. '+Number(c.budget_pkr).toLocaleString()+'</td><td><span class="pill">'+escapeHtml(c.status)+'</span></td><td>'+new Date(c.created_at).toLocaleDateString()+'</td></tr>').join(''):'<tr><td colspan="6">Abhi koi campaign nahi.</td></tr>'}
+function calc(){const q=Number($('campQty').value),r=Number($('campReward').value);if(q>0&&r>0)$('campBudget').value=(q*r).toFixed(2)}
+$('campQty').oninput=calc;$('campReward').oninput=calc;
+$('submitCampaign').onclick=async()=>{if(!advertiser||advertiser.status!=='approved'){msg('campaignMsg','Pehle owner se advertiser profile approval zaroori hai.');return}
+const title=$('campTitle').value.trim(),type=$('campType').value,description=$('campDesc').value.trim(),qty=Number($('campQty').value),reward=Number($('campReward').value),budget=Number($('campBudget').value),website=$('campUrl').value.trim();
+if(title.length<4||description.length<15||!Number.isInteger(qty)||qty<1||qty>10000||reward<=0||budget<qty*reward){msg('campaignMsg','Details check karein. Budget quantity × reward se kam nahi ho sakta.');return}
+if(website){try{const u=new URL(website);if(u.protocol!=='https:')throw Error();}catch{msg('campaignMsg','Website URL valid HTTPS link hona chahiye.');return}}
+const payload={advertiser_id:currentUser.id,title,campaign_type:type,description,requested_completions:qty,budget_pkr:budget,reward_per_completion_pkr:reward,website_url:website||null,status:'pending',demo_only:true};
+const {error}=await sb.from('mkpi_campaigns').insert(payload);if(error){msg('campaignMsg',error.message);return}
+msg('campaignMsg','Campaign owner review ke liye submit ho gayi. Status Pending • Demo only • No payment collected.',true);
+$('campTitle').value='';$('campDesc').value='';$('campUrl').value='';await loadCampaigns();tab('campaigns')}
+sb.auth.onAuthStateChange((_event,session)=>{if(session?.user){loadApp()}else if(!currentUser){showAuth()}});
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(session)await loadApp();else showAuth()})();
+</script></body></html>
